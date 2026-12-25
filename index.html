@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мой Браузер</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #1a1a2e;
+  --surface: #16213e;
+  --surface2: #0f3460;
+  --accent: #e94560;
+  --text: #eee;
+  --text2: #aab;
+  --radius: 12px;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ─── Таб-бар ─── */
+.tab-bar {
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  padding: 6px 10px 0;
+  gap: 4px;
+  user-select: none;
+  -webkit-app-region: drag;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: transparent;
+  border-radius: var(--radius) var(--radius) 0 0;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text2);
+  transition: all 0.3s cubic-bezier(.4,0,.2,1);
+  white-space: nowrap;
+  max-width: 200px;
+  position: relative;
+}
+
+.tab:hover { background: rgba(255,255,255,0.05); }
+
+.tab.active {
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 -2px 10px rgba(233,69,96,0.15);
+}
+
+.tab.active::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px 2px 0 0;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.tab-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tab-close {
+  width: 18px; height: 18px;
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.tab-close:hover {
+  background: var(--accent);
+  color: #fff;
+  transform: rotate(90deg);
+}
+
+.tab-add {
+  width: 32px; height: 32px;
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 20px;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tab-add:hover {
+  background: var(--surface2);
+  color: var(--accent);
+  transform: rotate(90deg) scale(1.1);
+}
+
+/* ─── Панель навигации ─── */
+.nav-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-btn {
+  width: 36px; height: 36px;
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+  transition: all 0.25s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-btn:hover {
+  background: var(--surface2);
+  color: var(--text);
+  transform: scale(1.1);
+}
+
+.nav-btn:active { transform: scale(0.95); }
+
+.url-bar {
+  flex: 1;
+  position: relative;
+}
+
+.url-input {
+  width: 100%;
+  padding: 10px 16px;
+  border: 2px solid transparent;
+  border-radius: 24px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+  transition: all 0.3s cubic-bezier(.4,0,.2,1);
+}
+
+.url-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 20px rgba(233,69,96,0.15);
+  background: var(--surface2);
+}
+
+.url-input::placeholder { color: var(--text2); }
+
+.go-btn {
+  padding: 8px 20px;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.go-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(233,69,96,0.4);
+}
+
+.go-btn:active { transform: translateY(0); }
+
+/* ─── Контент (страницы) ─── */
+.content-area {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translateY(20px) scale(0.98);
+  transition: all 0.4s cubic-bezier(.4,0,.2,1);
+  pointer-events: none;
+  overflow-y: auto;
+}
+
+.page.active {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: all;
+}
+
+.page-exit {
+  opacity: 0;
+  transform: translateY(-20px) scale(0.98);
+}
+
+/* ─── Новая вкладка (стартовая) ─── */
+.new-tab-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  padding: 40px;
+  animation: fadeUp 0.5s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.browser-logo {
+  font-size: 64px;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.search-box {
+  width: 100%;
+  max-width: 600px;
+  position: relative;
+}
+
+.search-input {
+  width: 100%;
+  padding: 16px 24px;
+  border: 2px solid rgba(255,255,255,0.1);
+  border-radius: 28px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 16px;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.search-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 30px rgba(233,69,96,0.2);
+  transform: scale(1.02);
+}
+
+.quick-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 16px;
+  max-width: 500px;
+  width: 100%;
+}
+
+.quick-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 8px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(.4,0,.2,1);
+  text-decoration: none;
+  color: var(--text2);
+  font-size: 12px;
+}
+
+.quick-link:hover {
+  transform: translateY(-4px) scale(1.05);
+  background: var(--surface2);
+  color: var(--text);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+}
+
+.quick-link-icon {
+  font-size: 28px;
+  transition: transform 0.3s ease;
+}
+
+.quick-link:hover .quick-link-icon {
+  transform: scale(1.2);
+}
+
+/* ─── iframe для сайтов ─── */
+.site-frame {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: #fff;
+}
+
+/* ─── Индикатор загрузки ─── */
+.loading-bar {
+  position: absolute;
+  top: 0; left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), #ff6b8a, var(--accent));
+  background-size: 200% 100%;
+  animation: loading 1.5s ease infinite;
+  width: 0%;
+  transition: width 0.3s ease;
+  z-index: 100;
+  border-radius: 0 2px 2px 0;
+}
+
+@keyframes loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.loading-bar.active { width: 80%; }
+.loading-bar.done { width: 100%; opacity: 0; transition: width 0.2s, opacity 0.3s 0.2s; }
+
+/* ─── Закладки панель ─── */
+.bookmarks-bar {
+  display: flex;
+  gap: 2px;
+  padding: 4px 12px;
+  background: var(--bg);
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.bookmark {
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  white-space: nowrap;
+  background: transparent;
+  border: none;
+}
+
+.bookmark:hover {
+  background: var(--surface2);
+  color: var(--text);
+  transform: translateY(-1px);
+}
+
+/* ─── Скроллбар ─── */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.25); }
+
+/* ─── Контекстное меню ─── */
+.context-menu {
+  position: fixed;
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 6px;
+  min-width: 180px;
+  z-index: 9999;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  opacity: 0;
+  transform: scale(0.9);
+  transition: all 0.2s cubic-bezier(.4,0,.2,1);
+  pointer-events: none;
+}
+
+.context-menu.show {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: all;
+}
+
+.context-item {
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text2);
+  transition: all 0.15s ease;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  display: block;
+}
+
+.context-item:hover {
+  background: var(--surface2);
+  color: var(--text);
+}
+
+/* ─── Toast ─── */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--surface2);
+  color: var(--text);
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-size: 14px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  transition: all 0.4s cubic-bezier(.4,0,.2,1);
+  z-index: 10000;
+  opacity: 0;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+</style>
+</head>
+<body>
+
+<!-- Индикатор загрузки -->
+<div class="loading-bar" id="loadingBar"></div>
+
+<!-- Таб-бар -->
+<div class="tab-bar">
+  <div class="tabs" id="tabsContainer"></div>
+  <button class="tab-add" id="addTabBtn" title="Новая вкладка">+</button>
+</div>
+
+<!-- Закладки -->
+<div class="bookmarks-bar" id="bookmarksBar"></div>
+
+<!-- Навигация -->
+<div class="nav-bar">
+  <button class="nav-btn" id="backBtn" title="Назад">◀</button>
+  <button class="nav-btn" id="forwardBtn" title="Вперёд">▶</button>
+  <button class="nav-btn" id="refreshBtn" title="Обновить">↻</button>
+  <button class="nav-btn" id="homeBtn" title="Домой">🏠</button>
+  <div class="url-bar">
+    <input class="url-input" id="urlInput" type="text" placeholder="Введите URL или поиск..." spellcheck="false">
+  </div>
+  <button class="go-btn" id="goBtn">Перейти</button>
+</div>
+
+<!-- Контент -->
+<div class="content-area" id="contentArea"></div>
+
+<!-- Контекстное меню -->
+<div class="context-menu" id="contextMenu">
+  <button class="context-item" data-action="newTab">🆕 Новая вкладка</button>
+  <button class="context-item" data-action="closeTab">✖ Закрыть вкладку</button>
+  <button class="context-item" data-action="reload">🔄 Обновить</button>
+  <button class="context-item" data-action="bookmark">⭐ В закладки</button>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── Состояние ───
+let tabs = [];
+let activeTabId = null;
+let tabIdCounter = 0;
+
+const bookmarks = [
+  { title: 'Google', url: 'https://www.google.com' },
+  { title: 'YouTube', url: 'https://www.youtube.com' },
+  { title: 'GitHub', url: 'https://github.com' },
+  { title: 'Wikipedia', url: 'https://www.wikipedia.org' },
+  { title: 'Reddit', url: 'https://www.reddit.com' },
+];
+
+// ─── DOM ───
+const tabsContainer = document.getElementById('tabsContainer');
+const addTabBtn = document.getElementById('addTabBtn');
+const urlInput = document.getElementById('urlInput');
+const goBtn = document.getElementById('goBtn');
+const backBtn = document.getElementById('backBtn');
+const forwardBtn = document.getElementById('forwardBtn');
+const refreshBtn = document.getElementById('refreshBtn');
+const homeBtn = document.getElementById('homeBtn');
+const contentArea = document.getElementById('contentArea');
+const loadingBar = document.getElementById('loadingBar');
+const bookmarksBar = document.getElementById('bookmarksBar');
+const contextMenu = document.getElementById('contextMenu');
+const toastEl = document.getElementById('toast');
+
+// ─── Инициализация ───
+function init() {
+  renderBookmarks();
+  createTab('Новая вкладка', '');
+}
+
+// ─── Закладки ───
+function renderBookmarks() {
+  bookmarksBar.innerHTML = bookmarks.map(b =>
+    `<button class="bookmark" data-url="${b.url}" title="${b.url}">${b.title}</button>`
+  ).join('');
+
+  bookmarksBar.addEventListener('click', e => {
+    const btn = e.target.closest('.bookmark');
+    if (btn) navigateTo(btn.dataset.url);
+  });
+}
+
+// ─── Вкладки ───
+function createTab(title = 'Новая вкладка', url = '', activate = true) {
+  const id = ++tabIdCounter;
+  const tab = { id, title, url, history: [], historyIndex: -1 };
+  tabs.push(tab);
+  renderTabs();
+  if (activate) switchTab(id);
+  return tab;
+}
+
+function closeTab(id) {
+  const idx = tabs.findIndex(t => t.id === id);
+  if (idx === -1) return;
+
+  tabs.splice(idx, 1);
+  removePage(id);
+
+  if (tabs.length === 0) {
+    createTab('Новая вкладка', '');
+    return;
+  }
+
+  if (activeTabId === id) {
+    const newIdx = Math.min(idx, tabs.length - 1);
+    switchTab(tabs[newIdx].id);
+  }
+  renderTabs();
+}
+
+function switchTab(id) {
+  // Анимация выхода
+  const oldPage = contentArea.querySelector('.page.active');
+  if (oldPage) {
+    oldPage.classList.add('page-exit');
+    oldPage.classList.remove('active');
+    setTimeout(() => oldPage.remove(), 400);
+  }
+
+  activeTabId = id;
+  const tab = tabs.find(t => t.id === id);
+  if (!tab) return;
+
+  urlInput.value = tab.url;
+
+  renderTabs();
+
+  if (tab.url) {
+    showIframePage(tab);
+  } else {
+    showNewTabPage();
+  }
+}
+
+function renderTabs() {
+  tabsContainer.innerHTML = tabs.map(t => `
+    <div class="tab ${t.id === activeTabId ? 'active' : ''}" data-id="${t.id}">
+      <span class="tab-title">${t.title}</span>
+      <button class="tab-close" data-close="${t.id}">×</button>
+    </div>
+  `).join('');
+}
+
+// ─── Страницы ───
+function showNewTabPage() {
+  const page = document.createElement('div');
+  page.className = 'page';
+  page.innerHTML = `
+    <div class="new-tab-page">
+      <div class="browser-logo">🌐</div>
+      <div class="search-box">
+        <input class="search-input" id="newTabSearch" type="text" placeholder="Поиск в интернете..." spellcheck="false">
+      </div>
+      <div class="quick-links">
+        ${bookmarks.map(b => `
+          <a class="quick-link" data-url="${b.url}">
+            <span class="quick-link-icon">${getFaviconEmoji(b.url)}</span>
+            <span>${b.title}</span>
+          </a>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  contentArea.appendChild(page);
+  requestAnimationFrame(() => page.classList.add('active'));
+
+  // Поиск
+  const search = page.querySelector('#newTabSearch');
+  search.focus();
+  search.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && search.value.trim()) {
+      const q = search.value.trim();
+      navigateTo(q.includes('.') ? q : `https://www.google.com/search?igu=1&q=${encodeURIComponent(q)}`);
+    }
+  });
+
+  // Быстрые ссылки
+  page.querySelectorAll('.quick-link').forEach(link => {
+    link.addEventListener('click', () => navigateTo(link.dataset.url));
+  });
+}
+
+function showIframePage(tab) {
+  const page = document.createElement('div');
+  page.className = 'page';
+
+  startLoading();
+
+  const iframe = document.createElement('iframe');
+  iframe.className = 'site-frame';
+  iframe.sandbox = 'allow-same-origin allow-scripts allow-forms allow-popups';
+  iframe.src = tab.url;
+
+  iframe.onload = () => {
+    stopLoading();
+  };
+
+  // Если iframe не загружается (X-Frame-Options), показываем заглушку
+  setTimeout(() => {
+    try {
+      // iframe может быть заблокирован
+    } catch(e) {
+      stopLoading();
+    }
+  }, 5000);
+
+  iframe.onerror = () => {
+    stopLoading();
+    showBlockedPage(page, tab.url);
+  };
+
+  page.appendChild(iframe);
+  contentArea.appendChild(page);
+  requestAnimationFrame(() => page.classList.add('active'));
+}
+
+function showBlockedPage(page, url) {
+  page.innerHTML = `
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:16px;padding:40px;text-align:center;">
+      <div style="font-size:64px;">🚫</div>
+      <h2 style="color:var(--text);">Сайт не может быть отображён</h2>
+      <p style="color:var(--text2);max-width:400px;">${url} запретил встраивание в iframe.<br>Откройте в новой вкладке.</p>
+      <button class="go-btn" onclick="window.open('${url}','_blank')" style="margin-top:8px;">Открыть в новой вкладке</button>
+    </div>
+  `;
+}
+
+function removePage(id) {
+  const page = contentArea.querySelector(`[data-tab-id="${id}"]`);
+  if (page) page.remove();
+}
+
+// ─── Навигация ───
+function navigateTo(url) {
+  url = url.trim();
+  if (!url) return;
+
+  // Поиск, если не URL
+  if (!url.match(/^https?:\/\//)) {
+    if (url.match(/^[a-zA-Z0-9-]+\.[a-zA-Z]{2,}/)) {
+      url = 'https://' + url;
+    } else {
+      url = `https://www.google.com/search?igu=1&q=${encodeURIComponent(url)}`;
+    }
+  }
+
+  const tab = tabs.find(t => t.id === activeTabId);
+  if (!tab) return;
+
+  // История
+  tab.history = tab.history.slice(0, tab.historyIndex + 1);
+  tab.history.push(url);
+  tab.historyIndex = tab.history.length - 1;
+
+  tab.url = url;
+  tab.title = new URL(url).hostname.replace('www.', '');
+  renderTabs();
+
+  urlInput.value = url;
+
+  // Перерисовываем страницу
+  const oldPage = contentArea.querySelector('.page.active');
+  if (oldPage) {
+    oldPage.classList.add('page-exit');
+    oldPage.classList.remove('active');
+    setTimeout(() => oldPage.remove(), 400);
+  }
+
+  setTimeout(() => {
+    showIframePage(tab);
+  }, 100);
+}
+
+function goBack() {
+  const tab = tabs.find(t => t.id === activeTabId);
+  if (!tab || tab.historyIndex <= 0) return;
+  tab.historyIndex--;
+  const url = tab.history[tab.historyIndex];
+  tab.url = url;
+  urlInput.value = url;
+  navigateTo(url);
+}
+
+function goForward() {
+  const tab = tabs.find(t => t.id === activeTabId);
+  if (!tab || tab.historyIndex >= tab.history.length - 1) return;
+  tab.historyIndex++;
+  const url = tab.history[tab.historyIndex];
+  tab.url = url;
+  urlInput.value = url;
+  navigateTo(url);
+}
+
+function goHome() {
+  const tab = tabs.find(t => t.id === activeTabId);
+  if (!tab) return;
+  tab.url = '';
+  tab.title = 'Новая вкладка';
+  urlInput.value = '';
+  renderTabs();
+
+  const oldPage = contentArea.querySelector('.page.active');
+  if (oldPage) {
+    oldPage.classList.add('page-exit');
+    oldPage.classList.remove('active');
+    setTimeout(() => oldPage.remove(), 400);
+  }
+  setTimeout(() => showNewTabPage(), 100);
+}
+
+// ─── Загрузка ───
+function startLoading() {
+  loadingBar.className = 'loading-bar active';
+}
+
+function stopLoading() {
+  loadingBar.className = 'loading-bar done';
+  setTimeout(() => loadingBar.className = 'loading-bar', 500);
+}
+
+// ─── Toast ───
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  setTimeout(() => toastEl.classList.remove('show'), 2500);
+}
+
+// ─── Favicon emoji ───
+function getFaviconEmoji(url) {
+  const map = {
+    'google.com': '🔍',
+    'youtube.com': '▶️',
+    'github.com': '🐱',
+    'wikipedia.org': '📚',
+    'reddit.com': '🟠',
+  };
+  for (const [key, emoji] of Object.entries(map)) {
+    if (url.includes(key)) return emoji;
+  }
+  return '🔗';
+}
+
+// ─── События ───
+addTabBtn.addEventListener('click', () => createTab());
+
+tabsContainer.addEventListener('click', e => {
+  const closeBtn = e.target.closest('[data-close]');
+  if (closeBtn) {
+    e.stopPropagation();
+    closeTab(parseInt(closeBtn.dataset.close));
+    return;
+  }
+  const tabEl = e.target.closest('.tab');
+  if (tabEl) switchTab(parseInt(tabEl.dataset.id));
+});
+
+goBtn.addEventListener('click', () => navigateTo(urlInput.value));
+urlInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') navigateTo(urlInput.value);
+});
+
+backBtn.addEventListener('click', goBack);
+forwardBtn.addEventListener('click', goForward);
+refreshBtn.addEventListener('click', () => {
+  const tab = tabs.find(t => t.id === activeTabId);
+  if (tab && tab.url) navigateTo(tab.url);
+});
+homeBtn.addEventListener('click', goHome);
+
+// ─── Контекстное меню ───
+tabsContainer.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  contextMenu.style.left = e.clientX + 'px';
+  contextMenu.style.top = e.clientY + 'px';
+  contextMenu.classList.add('show');
+});
+
+document.addEventListener('click', () => contextMenu.classList.remove('show'));
+
+contextMenu.addEventListener('click', e => {
+  const item = e.target.closest('.context-item');
+  if (!item) return;
+  switch(item.dataset.action) {
+    case 'newTab': createTab(); break;
+    case 'closeTab': closeTab(activeTabId); break;
+    case 'reload': refreshBtn.click(); break;
+    case 'bookmark':
+      const tab = tabs.find(t => t.id === activeTabId);
+      if (tab && tab.url) {
+        bookmarks.push({ title: tab.title, url: tab.url });
+        renderBookmarks();
+        showToast('⭐ Добавлено в закладки');
+      }
+      break;
+  }
+});
+
+// ─── Горячие клавиши ───
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey && e.key === 't') { e.preventDefault(); createTab(); }
+  if (e.ctrlKey && e.key === 'w') { e.preventDefault(); closeTab(activeTabId); }
+  if (e.ctrlKey && e.key === 'l') { e.preventDefault(); urlInput.focus(); urlInput.select(); }
+  if (e.ctrlKey && e.key === 'r') { e.preventDefault(); refreshBtn.click(); }
+  if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); goBack(); }
+  if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); goForward(); }
+});
+
+// ─── Старт ───
+init();
+</script>
+</body>
+</html>
