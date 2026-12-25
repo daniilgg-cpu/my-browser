@@ -1,2 +1,1 @@
-cd C:\projects\my-browser
-code .
+npm install
