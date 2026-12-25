@@ -1,0 +1,13 @@
+{
+  "name": "my-browser",
+  "version": "1.0.0",
+  "description": "Мой Браузер с плавными анимациями",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "devDependencies": {
+    "electron": "^28.0.0"
+  }
+}
