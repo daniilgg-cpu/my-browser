@@ -1,4 +1,4 @@
 # Graphify file graph
 
-Files: 1
+Files: 6
 Edges: 0
