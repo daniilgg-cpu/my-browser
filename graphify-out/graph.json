@@ -6,6 +6,41 @@
       "source_file": "index.html",
       "file_type": "document",
       "source_location": null
+    },
+    {
+      "id": "file_b513959b106b2abe",
+      "label": "code.js",
+      "source_file": "code.js",
+      "file_type": "code",
+      "source_location": null
+    },
+    {
+      "id": "file_5229b349cd89869a",
+      "label": "code.json",
+      "source_file": "code.json",
+      "file_type": "code",
+      "source_location": null
+    },
+    {
+      "id": "file_cc41b738d6dec7ba",
+      "label": "code.sh",
+      "source_file": "code.sh",
+      "file_type": "code",
+      "source_location": null
+    },
+    {
+      "id": "file_676f11f64b47e192",
+      "label": "code.txt",
+      "source_file": "code.txt",
+      "file_type": "document",
+      "source_location": null
+    },
+    {
+      "id": "file_0c3968e02ef29b4a",
+      "label": "preload.js",
+      "source_file": "preload.js",
+      "file_type": "code",
+      "source_location": null
     }
   ],
   "edges": [],
